@@ -335,6 +335,8 @@ const CONFIG = {
   tienda:   "NadiStore",
   // Número con código de país, sin "+", espacios ni guiones. Ej: 593991234567
   whatsapp: "593992559915",
+  // false = se ocultan WhatsApp y el número; los pedidos llegan solo por correo. Pon true para volver a activarlo.
+  usarWhatsapp: false,
   correo:   "nadistore14@gmail.com",
   moneda:   "$",
   saludo:   "Hola, vi su catálogo y me interesa:"
@@ -446,8 +448,11 @@ function pintarProductos() {
         <div class="card-price">${fmt(p.precio)}</div>
         <div class="card-actions">
           <button class="btn btn-outline" data-add="${p.id}">+ Agregar</button>
-          <a class="btn btn-wa" target="_blank" rel="noopener"
-             href="${waLink(`${CONFIG.saludo} ${p.nombre} (${fmt(p.precio)})`)}">${ICON_WA} Pedir</a>
+          ${CONFIG.usarWhatsapp
+            ? `<a class="btn btn-wa" target="_blank" rel="noopener"
+             href="${waLink(`${CONFIG.saludo} ${p.nombre} (${fmt(p.precio)})`)}">${ICON_WA} Pedir</a>`
+            : `<a class="btn btn-mail"
+             href="${mailLink(`Pedido - ${p.nombre}`, `${CONFIG.saludo} ${p.nombre} (${fmt(p.precio)})`)}">${ICON_MAIL} Pedir</a>`}
         </div>
       </div>
     </article>`).join("")
@@ -514,7 +519,7 @@ $("#sendMail").onclick = () => {
   location.href = mailLink(`Pedido desde el catálogo - ${CONFIG.tienda}`, textoPedido());
 };
 
-let viaForm = "wa";
+let viaForm = CONFIG.usarWhatsapp ? "wa" : "mail";
 document.querySelectorAll("#contactForm [data-via]").forEach(b => b.addEventListener("click", () => viaForm = b.dataset.via));
 $("#contactForm").addEventListener("submit", e => {
   e.preventDefault();
@@ -532,8 +537,12 @@ $("#heroWa").href = general;   $("#heroWa").innerHTML = ICON_WA + " Escríbenos 
 $("#heroMail").href = mailLink(`Consulta - ${CONFIG.tienda}`, "Hola, quisiera información sobre:");
 $("#heroMail").innerHTML = ICON_MAIL + " Envíanos un correo";
 $("#waFloat").href = general;  $("#waFloat").innerHTML = ICON_WA;
-$("#contactList").innerHTML = `
-  <li>📱 WhatsApp: <a href="${general}" target="_blank" rel="noopener">+${esc(CONFIG.whatsapp)}</a></li>
+if (!CONFIG.usarWhatsapp) {
+  ["#heroWa", "#waFloat", "#sendWa", '#contactForm [data-via="wa"]'].forEach(s => $(s).remove());
+  $(".hero p").textContent = $(".hero p").textContent.replace("por WhatsApp o correo", "por correo");
+}
+$("#contactList").innerHTML = (CONFIG.usarWhatsapp ? `
+  <li>📱 WhatsApp: <a href="${general}" target="_blank" rel="noopener">+${esc(CONFIG.whatsapp)}</a></li>` : "") + `
   <li>✉️ Correo: <a href="mailto:${esc(CONFIG.correo)}">${esc(CONFIG.correo)}</a></li>
   <li>📸 Instagram: <a href="https://www.instagram.com/nadistore.1/" target="_blank" rel="noopener">@nadistore.1</a></li>
   <li>🎵 TikTok: <a href="https://www.tiktok.com/@nadistore1234567" target="_blank" rel="noopener">@nadistore1234567</a></li>`;
