@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 220" role="img" aria-label="NadiStore">
+  <rect width="680" height="220" fill="#ffffff"/>
+  <g transform="translate(10 10)">
+  <defs>
+    <linearGradient id="rose" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#eab0b9"/>
+      <stop offset="0.55" stop-color="#d48d99"/>
+      <stop offset="1" stop-color="#b86f7e"/>
+    </linearGradient>
+    <linearGradient id="blush" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff6f7"/>
+      <stop offset="1" stop-color="#fbe3e7"/>
+    </linearGradient>
+  </defs>
+
+  <g fill="none" stroke="url(#rose)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <!-- asa -->
+    <path d="M76 80 Q76 48 100 48 Q124 48 124 80"/>
+
+    <!-- cuerpo del bolso -->
+    <path d="M50 92 L35 158 Q32 178 52 178 L148 178 Q168 178 165 158 L150 92 Z" fill="url(#blush)"/>
+
+    <!-- costuras laterales -->
+    <path d="M60 128 L53 162" stroke-width="2.5" stroke-dasharray="1 6"/>
+    <path d="M140 128 L147 162" stroke-width="2.5" stroke-dasharray="1 6"/>
+
+    <!-- solapa -->
+    <path d="M48 92 Q48 78 62 78 L138 78 Q152 78 152 92 Q149 118 100 122 Q51 118 48 92 Z" fill="#fff"/>
+
+    <!-- cierre en forma de corazón -->
+    <path d="M100 140 C88 131 89 120 95.5 120 C98.5 120 100 122.5 100 124.5 C100 122.5 101.5 120 104.5 120 C111 120 112 131 100 140 Z"
+          fill="url(#rose)" stroke-width="2.5"/>
+
+    <!-- moño -->
+    <path d="M100 47 C88 30 64 25 63 39 C62 53 86 54 100 47 Z" fill="#fff"/>
+    <path d="M100 47 C112 30 136 25 137 39 C138 53 114 54 100 47 Z" fill="#fff"/>
+    <path d="M96 44 C86 38 74 36 72 40" stroke-width="2.5"/>
+    <path d="M104 44 C114 38 126 36 128 40" stroke-width="2.5"/>
+    <!-- cintas -->
+    <path d="M97 51 Q90 62 84 73 L91 70 L93 77"/>
+    <path d="M103 51 Q110 62 116 73 L109 70 L107 77"/>
+  </g>
+  <!-- nudo -->
+  <ellipse cx="100" cy="47" rx="6.5" ry="7" fill="url(#rose)"/>
+
+  <!-- destellos -->
+  <g fill="#e3a1ac">
+    <path d="M160 46 L162.5 53.5 L170 56 L162.5 58.5 L160 66 L157.5 58.5 L150 56 L157.5 53.5 Z"/>
+    <path d="M42 58 L43.6 62.4 L48 64 L43.6 65.6 L42 70 L40.4 65.6 L36 64 L40.4 62.4 Z" opacity=".75"/>
+    <circle cx="172" cy="78" r="2.5" opacity=".6"/>
+  </g>
+</g>
+  <defs>
+    <linearGradient id="txt" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#d48d99"/><stop offset="1" stop-color="#b86f7e"/>
+    </linearGradient>
+  </defs>
+  <text x="222" y="126" font-family="Playfair Display, Didot, Bodoni MT, Georgia, serif" font-size="84"><tspan font-style="italic" font-weight="600" fill="url(#txt)">Nadi</tspan><tspan fill="#3b2a2e" dx="4">Store</tspan></text>
+  <line x1="226" y1="150" x2="650" y2="150" stroke="#e8b4bc" stroke-width="2"/>
+  <text x="436" y="184" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="18" letter-spacing="7" fill="#b86f7e">MODA · ESTILO · TÚ</text>
+</svg>

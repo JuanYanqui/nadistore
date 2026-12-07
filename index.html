@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NadiStore · Catálogo</title>
+<link rel="icon" type="image/svg+xml" href="img/logo.svg">
+<style>
+  :root {
+    --bg: #fdf7f8;
+    --card: #ffffff;
+    --text: #3b2a2e;
+    --muted: #8a7479;
+    --primary: #c97b8a;
+    --primary-soft: #fbe8ec;
+    --wa: #25d366;
+    --wa-dark: #128c7e;
+    --border: #f1dfe3;
+    --radius: 16px;
+    --serif: "Playfair Display", Didot, "Bodoni MT", Georgia, serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  a { color: inherit; }
+
+  /* ---------- Cabecera ---------- */
+  header {
+    position: sticky; top: 0; z-index: 20;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+  }
+  .header-inner {
+    max-width: 1200px; margin: 0 auto; padding: 12px 20px;
+    display: flex; align-items: center; gap: 16px;
+  }
+  .logo { display: flex; align-items: center; gap: 8px; text-decoration: none; }
+  .logo img { width: 46px; height: 46px; }
+  .logo-text { font-family: var(--serif); font-size: 1.6rem; line-height: 1; color: var(--text); }
+  .logo-text em { color: var(--primary); font-weight: 600; }
+  nav { margin-left: auto; display: flex; gap: 18px; }
+  nav a { text-decoration: none; color: var(--muted); font-weight: 500; }
+  nav a:hover { color: var(--text); }
+  .cart-btn {
+    position: relative; border: 1px solid var(--border); background: var(--card);
+    border-radius: 999px; padding: 8px 14px; cursor: pointer; font-weight: 600;
+  }
+  .cart-count {
+    position: absolute; top: -6px; right: -6px;
+    background: var(--primary); color: #fff; font-size: .75rem;
+    min-width: 20px; height: 20px; border-radius: 999px;
+    display: grid; place-items: center; padding: 0 5px;
+  }
+
+  /* ---------- Portada ---------- */
+  .hero { max-width: 1200px; margin: 0 auto; padding: 48px 20px 24px; }
+  .hero h1 { font-family: var(--serif); font-size: clamp(2rem, 4.5vw, 3.1rem); margin: 0 0 8px; line-height: 1.12; }
+  .hero h1 em { color: var(--primary); }
+  .hero p { color: var(--muted); margin: 0 0 20px; max-width: 620px; font-size: 1.05rem; }
+  .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    border: none; border-radius: 10px; padding: 11px 18px;
+    font-weight: 600; font-size: .95rem; cursor: pointer; text-decoration: none;
+  }
+  .btn-wa { background: var(--wa); color: #fff; }
+  .btn-wa:hover { background: var(--wa-dark); }
+  .btn-mail { background: var(--text); color: #fff; }
+  .btn-mail:hover { opacity: .88; }
+  .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+  .btn-outline:hover { background: #f0f0ee; }
+  .btn svg { width: 18px; height: 18px; flex: none; }
+
+  /* ---------- Filtros ---------- */
+  .toolbar {
+    max-width: 1200px; margin: 0 auto; padding: 8px 20px 16px;
+    display: flex; gap: 12px; flex-wrap: wrap; align-items: center;
+  }
+  .search {
+    flex: 1 1 260px; padding: 11px 14px; border-radius: 10px;
+    border: 1px solid var(--border); font-size: 1rem; background: var(--card);
+  }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip {
+    border: 1px solid var(--border); background: var(--card);
+    padding: 7px 14px; border-radius: 999px; cursor: pointer; font-size: .9rem;
+  }
+  .chip.active { background: var(--text); color: #fff; border-color: var(--text); }
+
+  /* ---------- Productos ---------- */
+  .grid {
+    max-width: 1200px; margin: 0 auto; padding: 0 20px 48px;
+    display: grid; gap: 18px;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); overflow: hidden;
+    display: flex; flex-direction: column;
+    transition: box-shadow .15s, transform .15s;
+  }
+  .card:hover { box-shadow: 0 8px 24px rgba(0,0,0,.07); transform: translateY(-2px); }
+  .card-img {
+    aspect-ratio: 1 / 1; display: grid; place-items: center;
+    font-size: 4rem; background: var(--primary-soft);
+  }
+  .card-img img { width: 100%; height: 100%; object-fit: cover; }
+  .card-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .card-cat { font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .card-title { font-weight: 700; margin: 0; font-size: 1.05rem; }
+  .card-desc { color: var(--muted); font-size: .9rem; margin: 0; flex: 1; }
+  .card-price { font-size: 1.25rem; font-weight: 800; margin: 4px 0 8px; }
+  .card-actions { display: flex; gap: 8px; }
+  .card-actions .btn { flex: 1; justify-content: center; padding: 9px 10px; font-size: .88rem; }
+  .empty { grid-column: 1 / -1; text-align: center; color: var(--muted); padding: 40px 0; }
+
+  /* ---------- Contacto ---------- */
+  .contact { max-width: 1200px; margin: 0 auto 60px; padding: 0 20px; }
+  .contact-box {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 28px; display: grid; gap: 28px; grid-template-columns: 1fr 1.3fr;
+  }
+  .contact h2 { margin: 0 0 8px; }
+  .contact p { color: var(--muted); margin: 0 0 16px; }
+  .contact-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+  .contact-list a { text-decoration: none; font-weight: 600; }
+  form { display: grid; gap: 12px; }
+  label { font-size: .85rem; font-weight: 600; display: grid; gap: 4px; }
+  input, textarea {
+    font: inherit; padding: 10px 12px; border-radius: 10px;
+    border: 1px solid var(--border); background: #fff;
+  }
+  textarea { min-height: 110px; resize: vertical; }
+  .form-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+  /* ---------- Pedido (panel lateral) ---------- */
+  .overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.35);
+    opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 40;
+  }
+  .overlay.open { opacity: 1; pointer-events: auto; }
+  .drawer {
+    position: fixed; top: 0; right: 0; height: 100%; width: min(420px, 100%);
+    background: var(--card); z-index: 50; display: flex; flex-direction: column;
+    transform: translateX(100%); transition: transform .25s;
+  }
+  .drawer.open { transform: translateX(0); }
+  .drawer-head { padding: 18px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; }
+  .drawer-head h3 { margin: 0; }
+  .close { margin-left: auto; border: none; background: none; font-size: 1.5rem; cursor: pointer; }
+  .drawer-items { flex: 1; overflow-y: auto; padding: 12px 20px; }
+  .line { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .line-emoji { font-size: 1.8rem; }
+  .line-emoji img { width: 48px; height: 48px; object-fit: cover; border-radius: 8px; display: block; }
+  .line-info { flex: 1; }
+  .line-name { font-weight: 600; font-size: .95rem; }
+  .line-price { color: var(--muted); font-size: .85rem; }
+  .qty { display: flex; align-items: center; gap: 6px; }
+  .qty button {
+    width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--border);
+    background: #fff; cursor: pointer; font-weight: 700;
+  }
+  .drawer-foot { padding: 16px 20px; border-top: 1px solid var(--border); display: grid; gap: 10px; }
+  .total { display: flex; justify-content: space-between; font-size: 1.15rem; font-weight: 800; }
+  .drawer-foot .btn { justify-content: center; }
+
+  /* ---------- Botón flotante WhatsApp ---------- */
+  .wa-float {
+    position: fixed; right: 20px; bottom: 20px; z-index: 30;
+    width: 58px; height: 58px; border-radius: 50%; background: var(--wa); color: #fff;
+    display: grid; place-items: center; box-shadow: 0 6px 18px rgba(0,0,0,.2);
+  }
+  .wa-float svg { width: 30px; height: 30px; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(80px);
+    background: var(--text); color: #fff; padding: 10px 18px; border-radius: 10px;
+    transition: transform .25s; z-index: 60; font-size: .9rem;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 24px; border-top: 1px solid var(--border); }
+  .footer-social { display: flex; justify-content: center; gap: 14px; margin-bottom: 8px; }
+  .footer-social a { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: var(--primary-soft); color: var(--primary); }
+  .footer-social svg { width: 20px; height: 20px; }
+
+  /* ---------- Redes sociales ---------- */
+  .social { max-width: 1200px; margin: 0 auto 40px; padding: 0 20px; text-align: center; }
+  .social h2 { font-family: var(--serif); font-size: clamp(1.6rem, 3.5vw, 2.2rem); margin: 0 0 6px; }
+  .social h2 em { color: var(--primary); }
+  .social > p { color: var(--muted); margin: 0 0 22px; }
+  .social-grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); max-width: 760px; margin: 0 auto; }
+  .social-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 22px; display: flex; flex-direction: column; align-items: center; gap: 12px;
+    transition: box-shadow .15s, transform .15s;
+  }
+  .social-card:hover { box-shadow: 0 8px 24px rgba(201,123,138,.15); transform: translateY(-2px); }
+  .social-head { display: flex; align-items: center; gap: 10px; }
+  .social-icon { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; color: #fff; }
+  .social-icon svg { width: 24px; height: 24px; }
+  .ig-bg { background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fd5949 45%, #d6249f 60%, #285AEB 90%); }
+  .tt-bg { background: #111; }
+  .social-handle { font-weight: 700; font-size: 1.05rem; text-align: left; }
+  .social-handle small { display: block; font-weight: 400; color: var(--muted); font-size: .8rem; }
+  .social-qr { width: 190px; height: 190px; object-fit: contain; border-radius: 12px; background: #fff; }
+  .social-card .btn { width: 100%; justify-content: center; }
+  .btn-ig { background: linear-gradient(90deg, #d6249f, #fd5949); color: #fff; }
+  .btn-tt { background: #111; color: #fff; }
+  .btn-ig:hover, .btn-tt:hover { opacity: .9; }
+  .qr-hint { font-size: .8rem; color: var(--muted); margin: -4px 0 0; }
+
+  @media (max-width: 760px) {
+    nav { display: none; }
+    .header-inner { justify-content: space-between; }
+    .contact-box { grid-template-columns: 1fr; padding: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <a href="#" class="logo"><img src="img/logo.svg" alt=""><span class="logo-text"><em>Nadi</em>Store</span></a>
+    <nav>
+      <a href="#catalogo">Catálogo</a>
+      <a href="#siguenos">Síguenos</a>
+      <a href="#contacto">Contacto</a>
+    </nav>
+    <button class="cart-btn" id="openCart" aria-label="Ver mi pedido">
+      🛒 Mi pedido <span class="cart-count" id="cartCount">0</span>
+    </button>
+  </div>
+</header>
+
+<section class="hero">
+  <h1>Moda para mujer <em>a buen precio</em></h1>
+  <p>Vestidos, tops, conjuntos y trajes de baño. Piezas únicas: arma tu pedido y envíanoslo por WhatsApp o correo. Te respondemos con disponibilidad y forma de entrega.</p>
+  <div class="hero-actions">
+    <a class="btn btn-wa" id="heroWa" target="_blank" rel="noopener"></a>
+    <a class="btn btn-mail" id="heroMail"></a>
+  </div>
+</section>
+
+<section id="catalogo">
+  <div class="toolbar">
+    <input type="search" class="search" id="search" placeholder="Buscar producto…" aria-label="Buscar producto">
+    <div class="chips" id="chips"></div>
+  </div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<section class="social" id="siguenos">
+  <h2>Síguenos y no te pierdas <em>nada</em> 💕</h2>
+  <p>Novedades, ofertas y looks nuevos cada semana en nuestras redes.</p>
+  <div class="social-grid">
+    <div class="social-card">
+      <div class="social-head">
+        <span class="social-icon ig-bg" data-icon="ig"></span>
+        <span class="social-handle">@nadistore.1<small>Instagram</small></span>
+      </div>
+      <img class="social-qr" src="img/qr-instagram.svg" alt="Código QR de Instagram @nadistore.1" loading="lazy">
+      <p class="qr-hint">Escanea el código con tu cámara</p>
+      <a class="btn btn-ig" href="https://www.instagram.com/nadistore.1/" target="_blank" rel="noopener"><span data-icon="ig"></span> Seguir en Instagram</a>
+    </div>
+    <div class="social-card">
+      <div class="social-head">
+        <span class="social-icon tt-bg" data-icon="tt"></span>
+        <span class="social-handle">@nadistore1234567<small>TikTok</small></span>
+      </div>
+      <img class="social-qr" src="img/qr-tiktok.svg" alt="Código QR de TikTok @nadistore1234567" loading="lazy">
+      <p class="qr-hint">Escanea el código con tu cámara</p>
+      <a class="btn btn-tt" href="https://www.tiktok.com/@nadistore1234567" target="_blank" rel="noopener"><span data-icon="tt"></span> Seguir en TikTok</a>
+    </div>
+  </div>
+</section>
+
+<section class="contact" id="contacto">
+  <div class="contact-box">
+    <div>
+      <h2>¿Buscas algo que no está aquí?</h2>
+      <p>Escríbenos lo que necesitas y te cotizamos. También atendemos pedidos al por mayor.</p>
+      <ul class="contact-list" id="contactList"></ul>
+    </div>
+    <form id="contactForm">
+      <label>Nombre
+        <input name="nombre" required placeholder="Tu nombre">
+      </label>
+      <label>Teléfono (opcional)
+        <input name="telefono" type="tel" placeholder="Tu número">
+      </label>
+      <label>¿Qué necesitas?
+        <textarea name="mensaje" required placeholder="Describe el producto, cantidad, etc."></textarea>
+      </label>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-wa" data-via="wa">Enviar por WhatsApp</button>
+        <button type="submit" class="btn btn-mail" data-via="mail">Enviar por correo</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<footer id="footer"></footer>
+
+<!-- Panel del pedido -->
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="drawer" aria-label="Mi pedido">
+  <div class="drawer-head">
+    <h3>Mi pedido</h3>
+    <button class="close" id="closeCart" aria-label="Cerrar">×</button>
+  </div>
+  <div class="drawer-items" id="drawerItems"></div>
+  <div class="drawer-foot">
+    <div class="total"><span>Total</span><span id="total">$0.00</span></div>
+    <button class="btn btn-wa" id="sendWa">Enviar pedido por WhatsApp</button>
+    <button class="btn btn-mail" id="sendMail">Enviar pedido por correo</button>
+    <button class="btn btn-outline" id="clearCart">Vaciar pedido</button>
+  </div>
+</aside>
+
+<a class="wa-float" id="waFloat" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp"></a>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   CONFIGURACIÓN — cambia estos datos por los tuyos
+   ========================================================= */
+const CONFIG = {
+  tienda:   "NadiStore",
+  // Número con código de país, sin "+", espacios ni guiones. Ej: 593991234567
+  whatsapp: "593992559915",
+  correo:   "nadistore14@gmail.com",
+  moneda:   "$",
+  saludo:   "Hola, vi su catálogo y me interesa:"
+};
+
+/* =========================================================
+   PRODUCTOS — agrega, quita o edita aquí.
+   "imagen": puede ser un emoji o la ruta a una foto (ej: "img/zapato.jpg")
+   ========================================================= */
+const PRODUCTOS = [
+  // ---- Vestidos y enterizos ----
+  { id: 1,  nombre: "Vestido de satén espalda descubierta", categoria: "Vestidos y enterizos", precio: 8.00, imagen: "img/p1.jpg", descripcion: "Color liso, cremallera en la espalda, corte ajustado. Ideal para fiestas y cenas. Talla M · Verde oliva." },
+  { id: 2,  nombre: "Vestido tubo de fiesta",                categoria: "Vestidos y enterizos", precio: 8.00, imagen: "img/p2.jpg", descripcion: "Simple y elegante, manga con abertura. Para fiestas, graduaciones y salidas. Talla M · Negro." },
+  { id: 3,  nombre: "Enterizo deportivo corto con cremallera", categoria: "Vestidos y enterizos", precio: 5.00, imagen: "img/p3.jpg", descripcion: "Ajustado y cómodo, cuello redondo, manga corta y cremallera al frente. Ideal para el gym o el día a día. Talla M · Negro." },
+  { id: 4,  nombre: "Enterizo ajustado espalda descubierta", categoria: "Vestidos y enterizos", precio: 8.00, imagen: "img/p4.jpg", descripcion: "Con detalle metálico, casual para el día a día de verano. Talla L · Café." },
+
+  // ---- Faldas y shorts ----
+  { id: 5,  nombre: "Falda larga de satén",                  categoria: "Faldas y shorts", precio: 5.00, imagen: "img/p5.jpg", descripcion: "Talle alto, estilo retro francés, ligera y elegante para citas y viajes. Talla L · Negro." },
+  { id: 6,  nombre: "Shorts de moda con cinturón",           categoria: "Faldas y shorts", precio: 7.00, imagen: "img/p6.jpg", descripcion: "Pantalón corto con cinturón incluido. Talla M · Negro." },
+
+  // ---- Tops y blusas ----
+  { id: 7,  nombre: "Camiseta cuello asimétrico",            categoria: "Tops y blusas", precio: 5.00,  imagen: "img/p7.jpg", descripcion: "Manga corta, fruncida y ajustada. Talla L · Rojo." },
+  { id: 8,  nombre: "Blusa con collar de borlas",            categoria: "Tops y blusas", precio: 5.00, imagen: "img/p8.jpg", descripcion: "Elástica, no transparente, collar desmontable. Para fiestas, cenas y uso diario. Talla M · Borgoña." },
+  { id: 9,  nombre: "Top halter de encaje",                  categoria: "Tops y blusas", precio: 5.00, imagen: "img/p9.jpg", descripcion: "Sin mangas, corte irregular con encaje, cómodo y transpirable. Talla M · Negro." },
+  { id: 10, nombre: "Camisa de satén",                       categoria: "Tops y blusas", precio: 5.00, imagen: "img/p10.jpg", descripcion: "Elegante y versátil, ideal para oficina y salidas. Talla M · Verde oscuro." },
+  { id: 11, nombre: "Body con mangas de volantes",           categoria: "Tops y blusas", precio: 5.00, imagen: "img/p11.jpg", descripcion: "Cuello en V y cintura plisada, minimalista y elegante. Talla M · Albaricoque." },
+  { id: 12, nombre: "Top halter con lazo",                   categoria: "Tops y blusas", precio: 5.00, imagen: "img/p12.jpg", descripcion: "Escote en V, hombros descubiertos y lazo en la espalda. Precio por unidad: elige tu color entre negro, blanco o vino tinto. Talla M." },
+  { id: 13, nombre: "Camiseta de satén sin mangas",          categoria: "Tops y blusas", precio: 5.00, imagen: "img/p13.jpg", descripcion: "Satén de alta gama, estilo vintage. Precio por unidad: elige tu color entre negro, marrón o vino. Talla L." },
+  { id: 14, nombre: "Top de tirantes halter",                categoria: "Tops y blusas", precio: 4.00, imagen: "img/p14.jpg", descripcion: "Casual y unicolor. Precio por unidad: elige tu color entre negro, café, borgoña, marino, gris o blanco. Talla M." },
+  { id: 15, nombre: "Camiseta sin mangas",                   categoria: "Tops y blusas", precio: 4.00, imagen: "img/p15.jpg", descripcion: "Básica para todo el año. Precio por unidad: elige entre negro, gris, rayas o blanco. Talla L." },
+
+  // ---- Conjuntos ----
+  { id: 16, nombre: "Conjunto top chifón + falda abullonada", categoria: "Conjuntos", precio: 8.00, imagen: "img/p16.jpg", descripcion: "Cuello halter, espalda descubierta y cinturón para ceñir la cintura. Talla M · Celeste." },
+  { id: 17, nombre: "Conjunto top + shorts",                 categoria: "Conjuntos", precio: 8.00, imagen: "img/p17.jpg", descripcion: "Top sin hombros con lazo y shorts, estilo francés retro. Talla M · Café + beige." },
+
+  // ---- Trajes de baño ----
+  { id: 18, nombre: "Bikini 3 piezas con falda",             categoria: "Trajes de baño", precio: 6.00, imagen: "img/p18.jpg", descripcion: "Top triangular halter, braguita y falda. Talla M · Marrón oscuro." },
+  { id: 19, nombre: "Bikini estampado de hojas con pareo",   categoria: "Trajes de baño", precio: 6.00,  imagen: "img/p19.jpg", descripcion: "3 piezas con pareo de lazo. Talla M · Café." },
+
+  // ---- Carteras ----
+  { id: 21, nombre: "Cartera de hombro efecto cocodrilo",   categoria: "Carteras", precio: 5.00, imagen: "img/p21.jpg", posicion: "center 85%", descripcion: "Negra, con acabado charol efecto cocodrilo y herrajes dorados. Cierre de cremallera y asa corta estilo años 2000: el toque chic que eleva cualquier outfit, de día o de noche." },
+  { id: 22, nombre: "Cartera media luna con lacito",        categoria: "Carteras", precio: 5.00, imagen: "img/p22.jpg", posicion: "center 80%", descripcion: "Color chocolate, con un delicado lacito plateado al frente. Correa ajustable, cierre de cremallera y diseño minimalista: tierna, elegante y perfecta para combinar con todo." }
+];
+
+/* ========================================================= */
+
+const ICON_WA = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.4-1.48-.88-.79-1.48-1.76-1.66-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.7.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35zM12.04 21.5h-.01a9.4 9.4 0 0 1-4.8-1.32l-.34-.2-3.57.94.95-3.48-.22-.36a9.43 9.43 0 0 1-1.45-5.03c0-5.2 4.240-9.44 9.45-9.44a9.4 9.4 0 0 1 9.43 9.45c0 5.21-4.24 9.44-9.44 9.44zm8.03-17.48A11.3 11.3 0 0 0 12.04.7C5.78.7.69 5.79.68 12.04c0 2 .52 3.95 1.52 5.67L.58 23.3l5.72-1.5a11.3 11.3 0 0 0 5.74 1.47h.01c6.26 0 11.35-5.09 11.35-11.35 0-3.03-1.18-5.88-3.33-8.02z"/></svg>';
+const ICON_MAIL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>';
+
+const $ = s => document.querySelector(s);
+const fmt = n => CONFIG.moneda + n.toFixed(2);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const esImagen = v => /\.(png|jpe?g|webp|gif|svg)$/i.test(v) || v.startsWith("http");
+
+const waLink = texto => `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(texto)}`;
+const mailLink = (asunto, cuerpo) => `mailto:${CONFIG.correo}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;
+
+/* ---------- Pedido guardado en el navegador ---------- */
+let pedido = JSON.parse(localStorage.getItem("pedido") || "{}");
+const guardar = () => localStorage.setItem("pedido", JSON.stringify(pedido));
+
+function agregar(id) {
+  pedido[id] = (pedido[id] || 0) + 1;
+  guardar(); pintarPedido();
+  const p = PRODUCTOS.find(x => x.id === id);
+  aviso(`${p.nombre} agregado al pedido`);
+}
+function cambiar(id, delta) {
+  pedido[id] = (pedido[id] || 0) + delta;
+  if (pedido[id] <= 0) delete pedido[id];
+  guardar(); pintarPedido();
+}
+
+function lineasPedido() {
+  return Object.entries(pedido)
+    .map(([id, cant]) => ({ p: PRODUCTOS.find(x => x.id === Number(id)), cant }))
+    .filter(l => l.p);
+}
+function textoPedido() {
+  const lineas = lineasPedido();
+  const total = lineas.reduce((s, l) => s + l.p.precio * l.cant, 0);
+  return `${CONFIG.saludo}\n\n` +
+    lineas.map(l => `• ${l.cant} x ${l.p.nombre} (${fmt(l.p.precio)}) = ${fmt(l.p.precio * l.cant)}`).join("\n") +
+    `\n\nTotal: ${fmt(total)}`;
+}
+
+/* ---------- Render ---------- */
+let filtroCat = "Todos";
+
+function pintarChips() {
+  const cats = ["Todos", ...new Set(PRODUCTOS.map(p => p.categoria))];
+  $("#chips").innerHTML = cats.map(c =>
+    `<button class="chip ${c === filtroCat ? "active" : ""}" data-cat="${esc(c)}">${esc(c)}</button>`).join("");
+}
+
+function pintarProductos() {
+  const q = $("#search").value.trim().toLowerCase();
+  const lista = PRODUCTOS.filter(p =>
+    (filtroCat === "Todos" || p.categoria === filtroCat) &&
+    (p.nombre + " " + p.descripcion).toLowerCase().includes(q));
+
+  $("#grid").innerHTML = lista.length ? lista.map(p => `
+    <article class="card">
+      <div class="card-img">${esImagen(p.imagen) ? `<img src="${esc(p.imagen)}" alt="${esc(p.nombre)}" loading="lazy"${p.posicion ? ` style="object-position:${esc(p.posicion)}"` : ""}>` : esc(p.imagen)}</div>
+      <div class="card-body">
+        <span class="card-cat">${esc(p.categoria)}</span>
+        <h3 class="card-title">${esc(p.nombre)}</h3>
+        <p class="card-desc">${esc(p.descripcion)}</p>
+        <div class="card-price">${fmt(p.precio)}</div>
+        <div class="card-actions">
+          <button class="btn btn-outline" data-add="${p.id}">+ Agregar</button>
+          <a class="btn btn-wa" target="_blank" rel="noopener"
+             href="${waLink(`${CONFIG.saludo} ${p.nombre} (${fmt(p.precio)})`)}">${ICON_WA} Pedir</a>
+        </div>
+      </div>
+    </article>`).join("")
+    : `<div class="empty">No encontramos productos con esa búsqueda.</div>`;
+}
+
+function pintarPedido() {
+  const lineas = lineasPedido();
+  const cant = lineas.reduce((s, l) => s + l.cant, 0);
+  const total = lineas.reduce((s, l) => s + l.p.precio * l.cant, 0);
+  $("#cartCount").textContent = cant;
+  $("#total").textContent = fmt(total);
+  $("#drawerItems").innerHTML = lineas.length ? lineas.map(l => `
+    <div class="line">
+      <div class="line-emoji">${esImagen(l.p.imagen) ? `<img src="${esc(l.p.imagen)}" alt="">` : esc(l.p.imagen)}</div>
+      <div class="line-info">
+        <div class="line-name">${esc(l.p.nombre)}</div>
+        <div class="line-price">${fmt(l.p.precio)} c/u · ${fmt(l.p.precio * l.cant)}</div>
+      </div>
+      <div class="qty">
+        <button data-dec="${l.p.id}" aria-label="Quitar uno">−</button>
+        <span>${l.cant}</span>
+        <button data-inc="${l.p.id}" aria-label="Agregar uno">+</button>
+      </div>
+    </div>`).join("")
+    : `<p class="empty">Tu pedido está vacío.<br>Agrega productos del catálogo.</p>`;
+}
+
+function aviso(msg) {
+  const t = $("#toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(aviso._t); aviso._t = setTimeout(() => t.classList.remove("show"), 1800);
+}
+
+function abrirPedido(abrir) {
+  $("#drawer").classList.toggle("open", abrir);
+  $("#overlay").classList.toggle("open", abrir);
+}
+
+/* ---------- Eventos ---------- */
+$("#search").addEventListener("input", pintarProductos);
+$("#chips").addEventListener("click", e => {
+  const b = e.target.closest("[data-cat]"); if (!b) return;
+  filtroCat = b.dataset.cat; pintarChips(); pintarProductos();
+});
+$("#grid").addEventListener("click", e => {
+  const b = e.target.closest("[data-add]"); if (b) agregar(Number(b.dataset.add));
+});
+$("#drawerItems").addEventListener("click", e => {
+  const inc = e.target.closest("[data-inc]"), dec = e.target.closest("[data-dec]");
+  if (inc) cambiar(Number(inc.dataset.inc), 1);
+  if (dec) cambiar(Number(dec.dataset.dec), -1);
+});
+$("#openCart").onclick = () => abrirPedido(true);
+$("#closeCart").onclick = $("#overlay").onclick = () => abrirPedido(false);
+$("#clearCart").onclick = () => { pedido = {}; guardar(); pintarPedido(); };
+
+$("#sendWa").onclick = () => {
+  if (!lineasPedido().length) return aviso("Agrega al menos un producto");
+  window.open(waLink(textoPedido()), "_blank");
+};
+$("#sendMail").onclick = () => {
+  if (!lineasPedido().length) return aviso("Agrega al menos un producto");
+  location.href = mailLink(`Pedido desde el catálogo - ${CONFIG.tienda}`, textoPedido());
+};
+
+let viaForm = "wa";
+document.querySelectorAll("#contactForm [data-via]").forEach(b => b.addEventListener("click", () => viaForm = b.dataset.via));
+$("#contactForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  const texto = `Hola, soy ${f.get("nombre")}.` +
+    (f.get("telefono") ? `\nTeléfono: ${f.get("telefono")}` : "") +
+    `\n\nNecesito: ${f.get("mensaje")}`;
+  if (viaForm === "wa") window.open(waLink(texto), "_blank");
+  else location.href = mailLink(`Consulta desde el catálogo - ${CONFIG.tienda}`, texto);
+});
+
+/* ---------- Datos de contacto en la página ---------- */
+const general = waLink(`Hola, vi su catálogo y quisiera más información.`);
+$("#heroWa").href = general;   $("#heroWa").innerHTML = ICON_WA + " Escríbenos por WhatsApp";
+$("#heroMail").href = mailLink(`Consulta - ${CONFIG.tienda}`, "Hola, quisiera información sobre:");
+$("#heroMail").innerHTML = ICON_MAIL + " Envíanos un correo";
+$("#waFloat").href = general;  $("#waFloat").innerHTML = ICON_WA;
+$("#contactList").innerHTML = `
+  <li>📱 WhatsApp: <a href="${general}" target="_blank" rel="noopener">+${esc(CONFIG.whatsapp)}</a></li>
+  <li>✉️ Correo: <a href="mailto:${esc(CONFIG.correo)}">${esc(CONFIG.correo)}</a></li>
+  <li>📸 Instagram: <a href="https://www.instagram.com/nadistore.1/" target="_blank" rel="noopener">@nadistore.1</a></li>
+  <li>🎵 TikTok: <a href="https://www.tiktok.com/@nadistore1234567" target="_blank" rel="noopener">@nadistore1234567</a></li>`;
+
+const ICON_IG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>';
+const ICON_TT = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5 2.59 2.59 0 0 1-2.59-2.59 2.59 2.59 0 0 1 3.37-2.47V9.68a5.73 5.73 0 0 0-.78-.05A5.69 5.69 0 0 0 4.17 15.3a5.69 5.69 0 0 0 5.69 5.7 5.69 5.69 0 0 0 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3a4.3 4.3 0 0 1-3.25-1.48z"/></svg>';
+document.querySelectorAll('[data-icon="ig"]').forEach(e => e.innerHTML = ICON_IG);
+document.querySelectorAll('[data-icon="tt"]').forEach(e => e.innerHTML = ICON_TT);
+document.querySelectorAll('.btn [data-icon] svg').forEach(s => { s.style.width = "18px"; s.style.height = "18px"; });
+
+$("#footer").innerHTML = `
+  <div class="footer-social">
+    <a href="https://www.instagram.com/nadistore.1/" target="_blank" rel="noopener" aria-label="Instagram">${ICON_IG}</a>
+    <a href="https://www.tiktok.com/@nadistore1234567" target="_blank" rel="noopener" aria-label="TikTok">${ICON_TT}</a>
+  </div>
+  © ${new Date().getFullYear()} ${esc(CONFIG.tienda)} · Precios sujetos a disponibilidad`;
+document.title = `Catálogo · ${CONFIG.tienda}`;
+
+pintarChips(); pintarProductos(); pintarPedido();
+</script>
+</body>
+</html>
